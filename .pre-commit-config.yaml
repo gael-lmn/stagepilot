@@ -1,0 +1,105 @@
+# Hooks Git du projet. Installation : make install. Tout lancer : make check.
+# Les outils Python viennent de uv.lock (hooks locaux « uv run ») : une seule source de versions.
+# Les dépôts externes sont figés par SHA avec « pre-commit autoupdate --freeze ».
+minimum_pre_commit_version: "4.7.0"
+default_install_hook_types: [pre-commit, commit-msg]
+# Le stage « manual » permet à make check de lancer tous les hooks en une commande,
+# y compris ceux qui ne tournent pas à chaque commit (historique gitleaks).
+default_stages: [pre-commit, manual]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    hooks:
+      # Secrets dans les modifications indexées, à chaque commit.
+      - id: gitleaks
+      # Secrets dans tout l'historique Git : make check, donc aussi la CI.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: gitleaks (historique complet)
+        entry: gitleaks git --redact --verbose
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
+
+  - repo: local
+    hooks:
+      # Filet de sécurité si un fichier sensible est ajouté malgré .gitignore (git add -f).
+      - id: forbidden-files
+        name: fichiers sensibles
+        entry: Ce fichier ne doit jamais etre versionne (voir .gitignore).
+        language: fail
+        files: |
+          (?x)^(
+            (.*/)?\.env(\..*)?
+            | config/[^/]+\.ya?ml
+            | data/.*
+            | PROMPT[^/]*\.md
+            | .*\.(db|db-wal|db-shm|sqlite|sqlite3)
+            | (.*/)?(token|credentials|client_secret)[^/]*\.json
+          )$
+        exclude: ^(\.env\.example|config/[^/]+\.example\.ya?ml)$
+      - id: personal-data
+        name: données personnelles (fichiers)
+        entry: uv run --locked python scripts/check_personal_data.py
+        language: unsupported
+        require_serial: true
+      - id: personal-data-commit-msg
+        name: données personnelles (message de commit)
+        entry: uv run --locked python scripts/check_personal_data.py --commit-msg
+        language: unsupported
+        stages: [commit-msg]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check --fix
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: mypy
+        name: mypy (strict)
+        entry: uv run --locked mypy
+        language: unsupported
+        types_or: [python, pyi]
+        pass_filenames: false
+        require_serial: true
+      - id: bandit
+        name: bandit
+        entry: uv run --locked bandit -c pyproject.toml -q
+        language: unsupported
+        types: [python]
+        exclude: ^tests/
+        require_serial: true
+      - id: zizmor
+        name: zizmor (GitHub Actions, Dependabot, pre-commit)
+        entry: uv run --locked zizmor .
+        language: unsupported
+        files: ^(\.github/|\.pre-commit-config\.yaml$)
+        pass_filenames: false
+        require_serial: true
+      - id: uv-lock-check
+        name: uv.lock à jour
+        entry: uv lock --check
+        language: unsupported
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false

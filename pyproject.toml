@@ -36,7 +36,7 @@ module-root = ""
 [tool.ruff]
 target-version = "py314"
 line-length = 100
-src = ["."]
+src = [".", "scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -61,6 +61,8 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+# Les scripts en ligne de commande écrivent leur résultat avec print.
+"scripts/**" = ["T201"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -70,7 +72,8 @@ docstring-code-format = true
 python_version = "3.14"
 strict = true
 warn_unreachable = true
-files = ["stagepilot", "tests"]
+files = ["stagepilot", "scripts", "tests"]
+mypy_path = "scripts"
 plugins = ["pydantic.mypy"]
 
 [tool.pydantic-mypy]
@@ -81,6 +84,7 @@ warn_required_dynamic_aliases = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 xfail_strict = true
 addopts = [
     "-ra",
@@ -94,7 +98,7 @@ addopts = [
 ]
 
 [tool.coverage.run]
-source = ["stagepilot"]
+source = ["stagepilot", "scripts"]
 branch = true
 
 [tool.coverage.report]

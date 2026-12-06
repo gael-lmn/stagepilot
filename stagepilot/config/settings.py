@@ -20,15 +20,20 @@ DEFAULT_ENV_FILE = Path(".env")
 
 type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
-# Identifiants attendus et phase à partir de laquelle ils servent (affichés par « doctor »).
+# Identifiants attendus, regroupés par phase du plan de travail (affichés par « doctor »).
+CREDENTIALS_BY_PHASE: dict[int, tuple[str, ...]] = {
+    1: ("anthropic_api_key",),
+    2: (
+        "france_travail_client_id",
+        "france_travail_client_secret",
+        "adzuna_app_id",
+        "adzuna_app_key",
+    ),
+    3: ("telegram_bot_token", "telegram_chat_id"),
+}
+# Même information indexée par champ : phase à partir de laquelle l'identifiant sert.
 CREDENTIALS: dict[str, int] = {
-    "anthropic_api_key": 1,
-    "france_travail_client_id": 2,
-    "france_travail_client_secret": 2,
-    "adzuna_app_id": 2,
-    "adzuna_app_key": 2,
-    "telegram_bot_token": 3,
-    "telegram_chat_id": 3,
+    field: phase for phase, fields in CREDENTIALS_BY_PHASE.items() for field in fields
 }
 
 
