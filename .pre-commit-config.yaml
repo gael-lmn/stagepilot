@@ -23,8 +23,10 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
 
+  # v8.30.0 est un tag annoté : « autoupdate --freeze » donne le SHA de l'objet tag, remplacé
+  # ici par celui du commit visé (git ls-remote ... 'refs/tags/v8.30.0^{}').
   - repo: https://github.com/gitleaks/gitleaks
-    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    rev: 6eaad039603a4de39fddd1cf5f727391efe9974e  # frozen: v8.30.0
     hooks:
       # Secrets dans les modifications indexées, à chaque commit.
       - id: gitleaks

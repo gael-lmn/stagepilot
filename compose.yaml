@@ -1,0 +1,41 @@
+# Service StagePilot. Démarrer : docker compose up -d --build ; arrêter : docker compose down.
+# Les secrets restent dans .env, lu au démarrage et jamais copié dans l'image.
+name: stagepilot
+
+services:
+  stagepilot:
+    build: .
+    image: stagepilot:local
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        bind:
+          create_host_path: true
+      # Le profil est lu seul. S'il manque, Docker refuse de démarrer au lieu de créer
+      # un dossier vide à sa place.
+      - type: bind
+        source: ./config/profile.yaml
+        target: /app/config/profile.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    # Durcissement : système de fichiers en lecture seule, aucune capacité Linux,
+    # aucune élévation de privilèges possible.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

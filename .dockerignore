@@ -1,0 +1,10 @@
+# Contexte de build minimal, en liste blanche : tout est exclu sauf ce qui sert à construire
+# le paquet. Ni .env, ni profil, ni données, ni historique Git ne peuvent entrer dans l'image.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!stagepilot/
+**/__pycache__/
+**/*.py[co]

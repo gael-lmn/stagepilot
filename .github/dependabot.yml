@@ -1,0 +1,31 @@
+# Mises à jour hebdomadaires des actions, des dépendances Python (uv.lock) et des images Docker.
+# Le délai de « cooldown » laisse une semaine à la communauté pour repérer une version piégée
+# avant qu'elle soit proposée ici.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

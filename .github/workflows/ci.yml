@@ -1,0 +1,109 @@
+# Intégration continue. Les actions sont épinglées par SHA de commit (Dependabot les met à jour)
+# et chaque job ne reçoit que la permission de lire le dépôt.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Audit hebdomadaire des dépendances, même sans nouveau commit (lundi, 06:17 UTC).
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_LOCKED: "1"
+  FORCE_COLOR: "1"
+
+jobs:
+  check:
+    name: make check
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Tout l'historique, pour que gitleaks l'analyse en entier.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          enable-cache: true
+
+      - name: Cache pre-commit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'uv.lock') }}
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Hooks, gitleaks (full history) and tests
+        run: make check
+
+      # Audits zizmor qui interrogent l'API GitHub (commits imposteurs, actions vulnérables).
+      # Le jeton n'est transmis qu'à cette étape et ne permet que la lecture.
+      - name: zizmor (online audits)
+        run: uv run zizmor --format=github .
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  audit:
+    name: pip-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          enable-cache: true
+
+      - name: Known vulnerabilities in locked dependencies
+        run: make audit
+
+  docker:
+    name: Docker image
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate compose.yaml
+        run: docker compose config --quiet
+
+      - name: Build
+        run: docker build --tag stagepilot:ci .
+
+      # Mêmes restrictions que compose.yaml : lecture seule, aucune capacité, pas d'élévation.
+      - name: Smoke test
+        run: |
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+            stagepilot:ci stagepilot --version
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+            stagepilot:ci stagepilot doctor
+          test "$(docker run --rm stagepilot:ci id -u)" = "1000"
