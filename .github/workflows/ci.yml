@@ -39,6 +39,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"
+          # Cette version de setup-uv ne connaît pas encore uv 0.13.13 : empreinte de l'archive
+          # Linux, publiée avec la release d'astral-sh/uv (fichier .sha256 et API GitHub).
+          checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
           require-checksums: true
           enable-cache: true
 
@@ -75,6 +78,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"
+          # Cette version de setup-uv ne connaît pas encore uv 0.13.13 : empreinte de l'archive
+          # Linux, publiée avec la release d'astral-sh/uv (fichier .sha256 et API GitHub).
+          checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
           require-checksums: true
           enable-cache: true
 

@@ -29,3 +29,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Python reste en 3.14 (ADR 0001) : seuls les correctifs et les digests sont proposés.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

@@ -1,5 +1,7 @@
 # StagePilot
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 **Statut : en construction (phase 0, fondations).** · *Status: work in progress (phase 0, foundations).*
 
 ## Français
