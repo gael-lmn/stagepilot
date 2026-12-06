@@ -2,8 +2,8 @@
 
 ## Phase 0 : fondations
 
-**État :** terminée le 2026-12-06. En attente du point de contrôle : l'utilisateur crée le dépôt
-GitHub public et pousse le code.
+**État :** terminée. Point de contrôle franchi le 2026-12-07 : dépôt public créé et poussé, CI
+verte.
 
 ### Livrables
 
@@ -21,8 +21,10 @@ GitHub public et pousse le code.
 ### Critères de fin de phase
 
 - **`make check` passe en local :** 20 contrôles pre-commit, 91 tests, couverture de 100 %.
-- **`make check` en CI :** pas encore vérifié. Le workflow tournera pour la première fois au
-  premier push.
+- **`make check` en CI :** vérifié le 2026-12-07. Les trois jobs passent (`make check` avec les
+  audits en ligne de zizmor, `pip-audit`, `Docker image` avec le test de fumée). Le premier passage
+  avait échoué : setup-uv ne connaissait pas l'empreinte d'uv 0.13.13, désormais fournie dans le
+  workflow.
 - **gitleaks ne signale rien :** analyse de tout l'historique Git, à chaque `make check`.
 - **Aucune donnée personnelle versionnée :** le garde-fou contrôle chaque fichier et chaque message
   de commit à partir du profil réel. Une recherche complémentaire dans l'index ne trouve le nom de
@@ -62,7 +64,7 @@ Constats et suites :
 | Les secrets passés au conteneur par `env_file` sont visibles avec `docker inspect`. | faible (l'accès à Docker équivaut déjà à root) | guide de migration vers un serveur : secrets Docker montés en fichiers |
 | Les hooks externes (pre-commit-hooks, gitleaks) ne sont pas suivis par Dependabot. | info | `pre-commit autoupdate --freeze` au début de chaque phase (voir `CLAUDE.md`) |
 | Les règles de refus de `.claude/settings.json` n'ont pas été vérifiées en conditions réelles : le dossier `.claude/` a été créé en cours de session. Leur syntaxe suit la documentation officielle. | info | vérification au début de la prochaine session |
-| Non exécutés en local, faute de Docker : construction de l'image, `compose.yaml`, test de fumée, audits en ligne de zizmor. | info | premier passage de la CI |
+| Non exécutés en local, faute de Docker : construction de l'image, `compose.yaml`, test de fumée, audits en ligne de zizmor. | info | validés par la CI le 2026-12-07 |
 
 ### Point de contrôle : à faire par l'utilisateur
 
@@ -76,6 +78,6 @@ Constats et suites :
 
 ## Phase 1 : profil, documents maîtres, historique
 
-**État :** à venir, après le point de contrôle de la phase 0. Ce que l'utilisateur fournira : la clé
+**État :** à venir : plan à présenter et à valider. Ce que l'utilisateur fournira : la clé
 de l'API Claude, saisie par lui-même dans `.env`, son CV en PDF, son fichier Excel de suivi et ses
 réponses à l'entretien de la fiche profil.
