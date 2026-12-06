@@ -23,8 +23,10 @@ SENSITIVE_PATHS = [
     "PROMPT_StagePilot.md",
     "token.json",
     "client_secret_123.json",
+    # Réglages personnels de Claude Code : chemins absolus, donc nom d'utilisateur de la machine.
+    ".claude/settings.local.json",
 ]
-VERSIONED_EXAMPLES = [".env.example", "config/profile.example.yaml"]
+VERSIONED_FILES = [".env.example", "config/profile.example.yaml", ".claude/settings.json"]
 
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -37,8 +39,8 @@ def test_sensitive_paths_are_ignored(path: str) -> None:
     assert git("check-ignore", "--quiet", "--no-index", path).returncode == 0
 
 
-@pytest.mark.parametrize("path", VERSIONED_EXAMPLES)
-def test_examples_stay_versionable(path: str) -> None:
+@pytest.mark.parametrize("path", VERSIONED_FILES)
+def test_shared_files_stay_versionable(path: str) -> None:
     assert git("check-ignore", "--quiet", "--no-index", path).returncode == 1
 
 

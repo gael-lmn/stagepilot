@@ -13,6 +13,8 @@ repos:
     hooks:
       - id: check-added-large-files
       - id: check-case-conflict
+      # Un .claude/settings.json invalide serait ignoré en silence, règles de refus comprises.
+      - id: check-json
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
