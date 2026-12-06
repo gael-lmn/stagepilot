@@ -1,0 +1,125 @@
+# =====================================================================
+# StagePilot - profil d'EXEMPLE : personne et école fictives.
+# Copie ce fichier en config/profile.yaml (ignoré par Git), puis remplace
+# chaque valeur par la tienne. Aucune donnée réelle ne doit figurer ici.
+# Les éléments "confirmed: false" ne sont utilisés qu'après validation.
+# =====================================================================
+schema_version: 1
+
+identity:
+  first_name: Camille
+  last_name: Martin
+  email: camille.martin@example.com # domaine réservé aux exemples (RFC 2606)
+  phone: null # au format international
+  linkedin_url: null
+  school: École d'ingénieurs fictive
+  program: Génie informatique
+  year_of_study: 4
+  career_goal: Ingénierie logicielle
+
+search_profiles:
+  - id: stage-4a-2027
+    name: Stage 4A 2027
+    active: true # un seul profil actif à la fois
+    level: 4A
+    description: Stage d'ingénieur de 4e année
+    excluded_offer_types: [stage_fin_etudes, pfe, stage_6_mois, alternance, apprentissage, cdi, cdd]
+    start_date_min: 2027-05-03
+    duration_weeks: {min: 10, max: 16}
+    school_constraints:
+      end_date_max: 2027-09-10
+      agreement_signature_delay_days: 21
+    domains: # le poids sert à la notation : domaine prioritaire, puis replis
+      - {id: software, label: Développement logiciel, weight: 1.0, priority: true}
+      - {id: data, label: Data et IA, weight: 0.6, priority: false}
+      - {id: embedded, label: Systèmes embarqués, weight: 0.4, priority: false}
+    companies:
+      sizes: [pme, eti, grand_groupe]
+      excluded_sectors: []
+      defense_clearance_accepted: false
+    locations:
+      - {label: Lyon, country: FR, cities: [Lyon]}
+      - {label: Grenoble, country: FR, cities: [Grenoble]}
+      - {label: Lille, country: FR, cities: [Lille]}
+      - {label: Montréal, country: CA, cities: [Montréal]}
+      - {label: Berlin, country: DE, cities: [Berlin]}
+    compensation:
+      required: true
+      exceptional_offers: submit_with_warning # soumise avec un avertissement
+      note: null
+    application_language: offer_language # français ou anglais selon la langue de l'offre
+    languages: [fr, en]
+    score_threshold: 70
+    daily_quota: 10
+    one_active_application_per_company: true
+    follow_ups: {delays_days: [7, 14], max_count: 2}
+
+  - id: stage-5a-pfe
+    name: Stage 5A (PFE)
+    active: false # profil modèle pour la recherche de fin d'études
+    level: 5A
+    description: Stage de fin d'études (6 mois)
+    excluded_offer_types: [alternance, apprentissage, cdi, cdd]
+    start_date_min: null
+    duration_weeks: {min: 24, max: 26}
+    school_constraints:
+      end_date_max: null
+      agreement_signature_delay_days: null
+    domains:
+      - {id: software, label: Développement logiciel, weight: 1.0, priority: true}
+    companies:
+      sizes: [pme, eti, grand_groupe]
+      excluded_sectors: []
+      defense_clearance_accepted: false
+    locations: []
+    compensation:
+      required: true
+      exceptional_offers: submit_with_warning
+      note: null
+    application_language: offer_language
+    languages: [fr, en]
+    score_threshold: 70
+    daily_quota: 10
+    one_active_application_per_company: true
+    follow_ups: {delays_days: [7, 14], max_count: 2}
+
+# Éléments à confirmer un par un lors de l'entretien guidé (phase 1).
+to_confirm:
+  skills:
+    - {name: Python, confirmed: false}
+    - {name: Git, confirmed: false}
+    - {name: SQL, confirmed: false}
+  training: []
+  projects:
+    - id: projet-exemple
+      name: Projet Exemple
+      summary: Application web réalisée en équipe de quatre personnes.
+      confirmed: false
+  entrepreneurship: []
+
+documents:
+  cv_pdf: data/inbox/CV_Camille_Martin.pdf
+  applications_history: null
+  alumni_directory: null
+
+choices:
+  validation_channel: telegram
+  mailbox: gmail
+  linkedin: drafts_only
+  linkedin_account: free
+  careers_sites: auto_when_safe
+  cv: reorder_without_invention
+  monthly_budget_eur_max: 10
+  hosting: local_pc
+  repository: public
+  language: python
+  dev_tool: claude_code
+
+# Garde-fou anti-fuite (scripts/check_personal_data.py) : en plus des champs
+# d'identité, ces termes sont refusés dans tout fichier versionné et dans les
+# messages de commit.
+privacy:
+  sensitive_terms:
+    - Projet Exemple
+  # Fichiers où ton nom est autorisé (par exemple pour la licence)
+  name_allowed_in: [LICENSE]
