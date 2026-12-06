@@ -1,0 +1,56 @@
+# =====================================================================
+# Données personnelles et secrets : ne doivent JAMAIS entrer dans Git.
+# Le garde-fou scripts/check_personal_data.py et gitleaks le vérifient.
+# =====================================================================
+
+# Secrets (seul le modèle .env.example est versionné)
+.env
+.env.*
+!.env.example
+
+# Configuration réelle de l'utilisateur (seuls les *.example.yaml sont versionnés)
+config/*.yaml
+!config/*.example.yaml
+
+# Données locales : base SQLite, CV, documents générés, captures, journaux
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# Jetons et identifiants OAuth (stockés hors du dépôt, ceinture et bretelles)
+token*.json
+credentials*.json
+client_secret*.json
+
+# Cahier des charges d'origine (contient des données personnelles)
+PROMPT*.md
+
+# =====================================================================
+# Python et outils
+# =====================================================================
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Fichiers locaux des éditeurs et de Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
